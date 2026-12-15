@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DINO//RUSH — Survivre au désert",
-  description: "Une course infinie en 3D, des boss et une seule règle : foncer.",
+  title: "Dino Run",
+  description: "Une course infinie de dinosaure.",
 };
 
 export default function RootLayout({
