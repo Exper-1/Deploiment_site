@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{--ink:#171b18;--muted:#85877e;--lime:#b9f45d;--paper:#f5f4ed;--line:#deded3}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:'Space Grotesk',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app-shell{min-height:100vh;max-width:1600px;margin:0 auto;padding:0 6.1vw;position:relative;overflow:hidden}
+.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:3}
+.wordmark{display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;font-size:15px;letter-spacing:1.9px;font-weight:700}
+.brand-mark{display:grid;place-items:center;width:25px;height:25px;background:var(--lime);font-size:15px;letter-spacing:0}
+.brand-slash{color:#a2a39b;margin:0 -7px}
+.top-actions{display:flex;align-items:center;gap:28px;font:10px 'DM Mono',monospace;letter-spacing:1px}
+.sound-button,.profile-link{border:0;background:none;color:var(--ink);font:inherit;letter-spacing:inherit}
+.profile-link{display:flex;align-items:center;gap:10px;text-transform:uppercase}
+.avatar{width:29px;height:29px;border:1px solid #ccd0be;display:grid;place-items:center;border-radius:50%;font:12px 'Space Grotesk'}
+.guest-label{color:var(--muted)}
+.landing{display:grid;grid-template-columns:1fr .95fr;gap:5%;min-height:calc(100vh - 135px);align-items:center;padding:47px 0 62px}
+.hero-copy{position:relative;z-index:2;max-width:570px}
+.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:1.6px;color:#77796e}
+.pulse-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#a2dc4f;margin-right:8px;box-shadow:0 0 0 4px #dcebc6}
+h1{font-size:clamp(50px,6.1vw,83px);letter-spacing:-5px;line-height:.98;margin:24px 0 18px;font-weight:600}
+h1 span{color:#909b72}
+.hero-intro{max-width:425px;color:#72746d;font-size:15px;line-height:1.8}
+.feature-row{display:flex;gap:18px;align-items:center;margin:26px 0 32px;font:9px 'DM Mono',monospace;letter-spacing:1px;color:#77796e}
+.feature-row b{font-size:17px;color:#242821;margin-right:5px}
+.feature-row i{width:1px;height:16px;background:#d3d3c8}
+.auth-card{max-width:438px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.auth-tabs button{border:0;background:none;padding:13px 5px;text-align:left;font:9px 'DM Mono',monospace;letter-spacing:1px;color:#96978e;position:relative}
+.auth-tabs button.selected{color:var(--ink)}
+.auth-tabs button.selected:after{content:"";position:absolute;height:2px;bottom:-1px;left:0;right:13px;background:#a5d95b}
+.auth-form{padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:13px 14px}
+.auth-form label{display:flex;flex-direction:column;gap:7px;font:9px 'DM Mono',monospace;letter-spacing:1px;color:#71736b}
+.auth-form label:nth-child(3){grid-column:span 2}
+.auth-form input,.guest-start input{border:1px solid #ddded3;background:#faf9f4;padding:12px 13px;outline:none;color:var(--ink);font:12px 'Space Grotesk';min-width:0}
+.auth-form input:focus,.guest-start input:focus{border-color:#9cbe65}
+.auth-form input::placeholder,.guest-start input::placeholder{color:#a3a39a}
+.primary-button{grid-column:span 2;display:flex;justify-content:space-between;align-items:center;border:0;background:var(--lime);padding:14px 16px;font:10px 'DM Mono',monospace;letter-spacing:1px;color:#1c2611}
+.primary-button:hover,.guest-button:hover{background:#a6e444}
+.primary-button:disabled{opacity:.6;cursor:wait}
+.primary-button span{font-size:17px}
+.guest-divider{display:flex;align-items:center;gap:11px;margin:17px 0 11px;font:8px 'DM Mono',monospace;letter-spacing:1px;color:#9a9b91;white-space:nowrap}
+.guest-divider span{height:1px;background:var(--line);width:100%}
+.guest-start{display:flex;gap:9px}
+.guest-start input{flex:1}
+.guest-button{border:1px solid #d5d8ca;background:transparent;padding:0 13px;white-space:nowrap;font:9px 'DM Mono',monospace;letter-spacing:.5px}
+.status-message,.setup-note{font-size:11px;line-height:1.6;color:#747767;margin:11px 0 0}
+.setup-note{color:#9a8b61}
+.hero-visual{height:min(610px,69vh);min-height:410px;position:relative;overflow:hidden;background:linear-gradient(155deg,#f5d69c 2%,#edb078 48%,#c67760 100%)}
+.visual-glow{position:absolute;width:380px;height:380px;left:25%;top:8%;background:#ffdf9a;border-radius:50%;filter:blur(70px);opacity:.48}
+.visual-grid{position:absolute;inset:52% -10% -30%;background-image:linear-gradient(#f4d0a536 1px,transparent 1px),linear-gradient(90deg,#f4d0a536 1px,transparent 1px);background-size:35px 35px;transform:perspective(220px) rotateX(56deg);transform-origin:top}
+.sun-disc{position:absolute;width:110px;height:110px;border-radius:50%;background:#ffde9e;top:17%;right:17%;box-shadow:0 0 55px #ffcd7c88}
+.dino-illustration{position:absolute;width:310px;height:330px;left:28%;bottom:16%;filter:drop-shadow(18px 22px 0 #824c4140);animation:dino-float 3s ease-in-out infinite}
+.dino-body,.dino-head,.dino-neck,.dino-tail,.dino-leg,.dino-arm{position:absolute;background:#222d2a}
+.dino-body{width:157px;height:100px;border-radius:55% 46% 40% 43%;left:77px;top:158px}
+.dino-neck{width:65px;height:130px;left:177px;top:81px;transform:rotate(-16deg);border-radius:34px 40px 10px 12px}
+.dino-head{width:104px;height:68px;left:184px;top:61px;border-radius:40% 60% 22% 30%;transform:rotate(-5deg)}
+.dino-eye{position:absolute;width:10px;height:10px;background:#b9f45d;border-radius:50%;right:27px;top:17px;box-shadow:0 0 11px #b9f45d}
+.dino-mouth{position:absolute;width:38px;height:3px;background:#6c8a47;right:0;bottom:15px}
+.dino-tail{width:112px;height:26px;left:5px;top:200px;clip-path:polygon(0 42%,100% 0,79% 74%,10% 100%);transform:rotate(12deg)}
+.dino-leg{width:28px;height:91px;top:224px;transform:rotate(5deg);border-radius:0 0 7px 7px}
+.leg-one{left:100px}.leg-two{left:166px;height:76px;top:232px}
+.dino-arm{width:48px;height:12px;left:208px;top:173px;transform:rotate(30deg);border-radius:10px}
+.dino-spikes{position:absolute;display:flex;gap:7px;top:132px;left:109px;transform:rotate(25deg)}
+.dino-spikes i{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:24px solid #b9f45d}
+.dino-spikes i:nth-child(2){margin-top:-10px}.dino-spikes i:nth-child(3){margin-top:-13px}
+.visual-caption{position:absolute;bottom:17px;left:19px;right:19px;display:flex;justify-content:space-between;color:#fff4d7;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.speed-lines{position:absolute;left:7%;top:39%;display:grid;gap:12px}
+.speed-lines i{height:1px;width:62px;background:#fff2cf99}.speed-lines i:nth-child(2){width:32px;margin-left:19px}.speed-lines i:nth-child(3){width:46px;margin-left:5px}
+@keyframes dino-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.footer{height:53px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);color:#909187;font:8px 'DM Mono',monospace;letter-spacing:1px}
+.footer b{color:#4d5148}.footer-star{color:#aacd64;font-size:13px}
+.game-screen{padding:27px 0 44px}
+.game-topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;color:#7a7c73;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.game-topline b{color:#20241e}
+.back-button{border:0;background:none;padding:8px 0;color:#6b6d64;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.back-button:hover{color:#252a21}
+.game-container{height:min(70vh,630px);min-height:430px;position:relative;background:#edab72;overflow:hidden;border:1px solid #e6dac9}
+.game-container canvas{display:block;width:100%;height:100%}
+.game-hud{position:absolute;z-index:2;top:21px;left:24px;right:24px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;color:#fff8e9;font-family:'DM Mono',monospace}
+.game-hud div{display:grid;gap:5px}
+.game-hud span{font-size:8px;letter-spacing:1.5px}.game-hud b{font-size:19px;letter-spacing:1px}
+.game-hud .level-chip{display:block;background:#ffffff31;border:1px solid #ffffff53;padding:9px 14px;font-size:10px;letter-spacing:1px}
+.boss-alert{position:absolute;z-index:2;top:91px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#251d31d9;color:#d7ff93;padding:11px 15px;font:10px 'DM Mono',monospace;letter-spacing:1px}
+.game-help{position:absolute;z-index:2;bottom:17px;left:21px;right:21px;display:flex;gap:20px;color:#fff5e3;font:8px 'DM Mono',monospace;letter-spacing:.7px;pointer-events:none}
+.game-help b{color:#fff;font-weight:500}.game-loading{height:420px;display:grid;place-items:center;font:12px 'DM Mono',monospace;color:#72746d}
+.game-over{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:#1d252caa;color:#fff;text-align:center;backdrop-filter:blur(4px)}
+.game-over .eyebrow{color:#d1e5ab}.game-over strong{font-size:clamp(54px,9vw,92px);line-height:1;letter-spacing:-5px}.game-over>span:nth-of-type(2){font:9px 'DM Mono',monospace;letter-spacing:1.5px;color:#e2e4d8}
+.game-over .primary-button{width:min(270px,75%);margin-top:13px}
+.run-result{padding-top:14px;text-align:right;font:9px 'DM Mono',monospace;letter-spacing:1px;color:#77796e}.run-result b{color:#20241e}
+.mobile-jump{display:none}
+.profile-screen{max-width:920px;margin:0 auto;padding:36px 0 55px;min-height:calc(100vh - 135px)}
+.profile-heading{margin:55px 0 34px}.profile-heading h1{font-size:56px;margin:12px 0}.profile-heading p{color:#82847a}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat-card{padding:21px;background:#efeee5;border:1px solid #e3e3d9;display:grid;gap:13px}
+.stat-card span,.stat-card small{font:9px 'DM Mono',monospace;letter-spacing:1px;color:#818378}.stat-card strong{font-size:34px;letter-spacing:-1px}.stat-card small{font-size:8px}
+.leaderboard{margin-top:42px}
+.leaderboard-title{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding-bottom:15px}
+.leaderboard-title h2{font-size:24px;margin:7px 0 0}.leaderboard-title>span{font:9px 'DM Mono',monospace;color:#8a8b82;letter-spacing:1px}
+.leaderboard ol{list-style:none;padding:0;margin:0}
+.leaderboard li{display:grid;grid-template-columns:45px 1fr 100px 100px;align-items:center;padding:15px 3px;border-bottom:1px solid var(--line);font-size:13px}
+.rank{font:10px 'DM Mono',monospace;color:#9b9d91}.rank-name{font-weight:600}.rank-level{font:9px 'DM Mono',monospace;color:#888a80}.leaderboard li>b{text-align:right;font:13px 'DM Mono',monospace}
+.empty-board{color:#82847a;font-size:13px;padding:20px 0}
+.logout-button{margin-top:28px;border:1px solid var(--line);background:transparent;padding:12px 16px;font:9px 'DM Mono',monospace;letter-spacing:1px;color:#77796e}
+@media(max-width:900px){.app-shell{padding:0 4vw}.landing{grid-template-columns:1fr 0.8fr;gap:3%}.dino-illustration{left:14%;transform:scale(.85);transform-origin:bottom left}.hero-visual{min-height:430px}}
+@media(max-width:680px){.app-shell{padding:0 20px}.topbar{height:66px}.top-actions{gap:12px}.sound-button{font-size:8px}.guest-label{display:none}.landing{display:flex;flex-direction:column;align-items:stretch;padding:43px 0 36px;gap:32px}.hero-copy{max-width:none}h1{font-size:58px;letter-spacing:-3px;margin:18px 0}.hero-intro{font-size:13px;margin:0}.feature-row{margin:19px 0 24px}.auth-card{max-width:none}.hero-visual{height:270px;min-height:270px;order:-1}.sun-disc{width:72px;height:72px;top:14%;right:19%}.dino-illustration{transform:scale(.61);transform-origin:bottom left;left:26%;bottom:9%}.visual-grid{inset:55% -10% -40%}.footer{height:auto;min-height:52px;gap:10px;font-size:7px}.footer span:nth-child(2){display:none}.game-screen{padding-top:17px}.game-topline{font-size:8px}.game-container{height:67vh;min-height:420px}.game-hud{left:14px;right:14px;top:14px}.game-hud b{font-size:14px}.game-help{left:12px;right:12px;bottom:12px;gap:10px;font-size:7px;flex-wrap:wrap}.mobile-jump{display:block;position:absolute;z-index:4;right:15px;bottom:40px;border:0;background:var(--lime);padding:14px 18px;font:10px 'DM Mono',monospace;letter-spacing:1px}.boss-alert{font-size:8px;top:70px}.profile-screen{padding-top:22px}.profile-heading{margin:45px 0 25px}.profile-heading h1{font-size:42px}.stat-grid{gap:7px}.stat-card{padding:13px 10px;gap:10px}.stat-card strong{font-size:25px}.stat-card span{font-size:7px}.stat-card small{font-size:6px}.leaderboard li{grid-template-columns:34px 1fr 65px 72px;padding:13px 0;font-size:12px}}
