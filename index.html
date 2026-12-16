@@ -1,13 +1,195 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jeu</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <canvas id="game" width="600" height="150"></canvas>
-    <script src="game.js"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Dino Rush</title>
+<meta name="claude:search" content="Jeu de course 3D : un dinosaure vert animé court dans une jungle préhistorique au coucher du soleil, saute des rochers et des troncs, esquive des blocs et des ptérodactyles sur trois voies. La vitesse augmente avec la distance. Jouable au clavier ou en glissant sur l’écran tactile.">
+<style>
+:root{--fg:#fff7e8;--mut:#e6d6b8;--acc:#ffb347}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1a1410;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));background:rgba(20,12,6,.45)}
+h1{font-size:clamp(40px,11vw,86px);letter-spacing:.12em;margin:0 0 8px;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+p{color:var(--mut);max-width:440px;line-height:1.6;margin:6px 0;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+button{margin-top:22px;padding:15px 52px;font-size:16px;font-weight:700;letter-spacing:.18em;background:var(--acc);color:#2a1604;border:0;border-radius:40px;cursor:pointer}
+#hud{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));display:none;justify-content:space-between;padding:0 18px;font-size:14px;font-weight:700;letter-spacing:.12em;text-shadow:0 2px 8px #000}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="d">0 m</span><span id="v">0 km/h</span></div>
+<div class="ov" id="ov">
+<h1 id="ttl">DINO RUSH</h1>
+<p id="dsc">Cours, saute, esquive. Plus tu avances, plus ça va vite.</p>
+<p id="how">Flèches ou Q/D : changer de voie. Haut ou Espace : sauter. Sur téléphone : glisse à gauche ou à droite pour changer de voie, glisse vers le haut ou touche pour sauter.</p>
+<button id="btn">JOUER</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false});
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.outputEncoding=THREE.sRGBEncoding;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+const scene=new THREE.Scene(),HAZE=0xeccfa3;
+const cam=new THREE.PerspectiveCamera(65,1,0.1,320);
+function fit(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',fit);fit();
+function cvs(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function tex(c,rx,ry){const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}return t}
+const sk=cvs(8,256),sg=sk.getContext('2d'),gr=sg.createLinearGradient(0,0,0,256);
+gr.addColorStop(0,'#3b73b5');gr.addColorStop(.55,'#9fc3d8');gr.addColorStop(.85,'#f6d9a8');gr.addColorStop(1,'#eccfa3');
+sg.fillStyle=gr;sg.fillRect(0,0,8,256);scene.background=tex(sk);
+scene.fog=new THREE.FogExp2(HAZE,0.013);
+scene.add(new THREE.HemisphereLight(0xcfe6ff,0x5a4526,0.95));
+const sun=new THREE.DirectionalLight(0xffe2b0,1.25);sun.position.set(-6,10,5);scene.add(sun);
+
+function noiseTex(base,cols,n,w,h,rx,ry,edge){
+ const c=cvs(w,h),g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,h);
+ for(let i=0;i<n;i++){g.fillStyle=cols[Math.floor(Math.random()*cols.length)];g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*5)}
+ if(edge){g.fillStyle='rgba(60,40,20,.55)';g.fillRect(0,0,6,h);g.fillRect(w-6,0,6,h)}
+ return tex(c,rx,ry)}
+const gT=noiseTex('#3f6c2d',['#51823a','#2f5523','#5d9442'],2600,256,256,10,50);
+const pT=noiseTex('#a27f55',['#b89a70','#826446','#c4a97f','#6e533a'],1800,256,256,1,50,true);
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(90,420),new THREE.MeshStandardMaterial({map:gT,roughness:1}));
+grass.rotation.x=-Math.PI/2;grass.position.z=-160;scene.add(grass);
+const path=new THREE.Mesh(new THREE.PlaneGeometry(8.6,420),new THREE.MeshStandardMaterial({map:pT,roughness:1}));
+path.rotation.x=-Math.PI/2;path.position.set(0,0.02,-160);scene.add(path);
+
+const M=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r==null?.7:r});
+const vm=M(0x5a4a45,1),vl=new THREE.Mesh(new THREE.SphereGeometry(4.5,12,8),new THREE.MeshBasicMaterial({color:0xff6a1f}));
+[[45,-195,30,36],[-55,-210,36,30],[5,-240,50,34]].forEach(a=>{const m=new THREE.Mesh(new THREE.ConeGeometry(a[2],a[3],14),vm);m.position.set(a[0],a[3]/2,a[1]);scene.add(m)});
+vl.position.set(45,35,-195);scene.add(vl);
+const sunD=new THREE.Mesh(new THREE.SphereGeometry(9,16,12),new THREE.MeshBasicMaterial({color:0xfff0c8,fog:false}));
+sunD.position.set(-45,28,-230);scene.add(sunD);
+
+const trunkM=M(0x5b3d24),leafM=M(0x2d6a34),leafM2=M(0x3f8a3f),rockM=M(0x7b7468,.9),fernM=M(0x3c8f3a);
+const scen=[];
+function tree(){const g=new THREE.Group();
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,6,6),trunkM);t.position.y=3;g.add(t);
+ const a=new THREE.Mesh(new THREE.ConeGeometry(2.6,5.5,7),leafM);a.position.y=7.4;g.add(a);
+ const b=new THREE.Mesh(new THREE.ConeGeometry(1.8,4,7),leafM2);b.position.y=10;g.add(b);return g}
+function rockS(){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,0),rockM);const s=.6+Math.random()*1.6;m.scale.set(s,s*.7,s);m.position.y=s*.3;return m}
+function fern(){const g=new THREE.Group();for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.25,2,5),fernM);c.position.y=.9;c.rotation.z=(i-2)*.45;c.rotation.x=(Math.random()-.5)*.6;g.add(c)}return g}
+for(let i=0;i<54;i++){
+ const o=i%3===0?rockS():i%3===1?fern():tree();
+ o.position.x=(Math.random()<.5?-1:1)*(6.5+Math.random()*20);o.position.z=20-i*3.3-Math.random()*2;o.rotation.y=Math.random()*6;scene.add(o);scen.push(o)}
+
+const skin=M(0x4f9e3b,.65),dk=M(0x2f6b27),pl=M(0xe38a2e,.6),bl=M(0xd9d88c),wh=M(0xffffff,.3),bk=M(0x111111,.3);
+const dino=new THREE.Group();
+function add(p,geo,m,x,y,z,rx,ry,rz,sx,sy,sz){const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);if(sx)o.scale.set(sx,sy,sz);p.add(o);return o}
+const body=add(dino,new THREE.SphereGeometry(.6,18,14),skin,0,1.3,0,0,0,0,.85,.9,1.4);
+add(dino,new THREE.SphereGeometry(.6,14,10),bl,0,1.12,-.05,0,0,0,.7,.7,1.3);
+add(dino,new THREE.CylinderGeometry(.24,.34,1,10),skin,0,1.85,-.75,-.7);
+const head=new THREE.Group();head.position.set(0,2.3,-1.2);dino.add(head);
+add(head,new THREE.SphereGeometry(.5,16,12),skin,0,0,0,0,0,0,.72,.68,1.2);
+add(head,new THREE.SphereGeometry(.4,12,10),bl,0,-.17,-.1,0,0,0,.6,.35,1.15);
+[-1,1].forEach(s=>{add(head,new THREE.SphereGeometry(.1,10,8),wh,s*.3,.15,-.2);add(head,new THREE.SphereGeometry(.05,8,6),bk,s*.37,.15,-.24)});
+for(let i=0;i<7;i++){const z=-.65+i*.22,y=1.3+.55*Math.sqrt(Math.max(0,1-(z/.84)*(z/.84)))-.02;add(dino,new THREE.ConeGeometry(.14,.34-i*.015,5),pl,0,y+.1,z)}
+const tail=new THREE.Group();tail.position.set(0,1.25,.7);dino.add(tail);
+add(tail,new THREE.ConeGeometry(.42,2.4,10),skin,0,0,1.2,Math.PI/2);
+for(let i=0;i<4;i++)add(tail,new THREE.ConeGeometry(.1,.26,5),pl,0,.32-i*.06,.4+i*.4);
+const legs=[];
+[-1,1].forEach(s=>{
+ const hip=new THREE.Group();hip.position.set(s*.4,1.15,.1);dino.add(hip);
+ add(hip,new THREE.CylinderGeometry(.22,.14,.6,8),skin,0,-.28,0);
+ const sh=new THREE.Group();sh.position.y=-.55;hip.add(sh);
+ add(sh,new THREE.CylinderGeometry(.13,.08,.55,8),dk,0,-.25,0);
+ add(sh,new THREE.BoxGeometry(.24,.1,.42),dk,0,-.55,-.1);
+ legs.push({hip,sh,o:s>0?0:Math.PI})});
+const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.42,1.5,-.7);dino.add(a);add(a,new THREE.CylinderGeometry(.07,.05,.45,6),skin,0,-.2,0,.4);return a});
+dino.scale.setScalar(1.1);scene.add(dino);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.9,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35}));
+shadow.rotation.x=-Math.PI/2;shadow.position.y=.05;shadow.scale.set(1,1.5,1);scene.add(shadow);
+
+const LW=2.5,obs=[];
+function mkObs(t,lane,z){
+ let g,w,d,y0,y1,xtra=0;
+ if(t==='rock'){g=new THREE.Mesh(new THREE.DodecahedronGeometry(.6,0),rockM);g.scale.set(1.2,.9,1.1);g.position.y=.5;w=1.4;d=1.1;y0=0;y1=.9}
+ else if(t==='log'){g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,2.2,12),M(0x6b4528));c.rotation.z=Math.PI/2;c.position.y=.42;g.add(c);
+  [-1.1,1.1].forEach(x=>{const e=new THREE.Mesh(new THREE.CircleGeometry(.4,12),M(0xc9a36a));e.rotation.y=x>0?Math.PI/2:-Math.PI/2;e.position.set(x*1.0005,.42,0);g.add(e)});w=2.2;d=.9;y0=0;y1=.85}
+ else if(t==='boulder'){g=new THREE.Mesh(new THREE.DodecahedronGeometry(1.2,0),M(0x5d5a52,.95));g.scale.set(1,1.5,1);g.position.y=1.7;w=2.3;d=2;y0=0;y1=3.4}
+ else{g=new THREE.Group();const pm=M(0x7a4f6e),wm=M(0x5a3a52);
+  add(g,new THREE.SphereGeometry(.32,12,10),pm,0,0,0,0,0,0,.65,.6,1.6);
+  add(g,new THREE.ConeGeometry(.12,.8,6),pm,0,0,.95,Math.PI/2);
+  add(g,new THREE.ConeGeometry(.1,.5,5),pm,0,.15,-.45,-Math.PI/2.6);
+  const wg=[-1,1].map(s=>{const p=new THREE.Group();g.add(p);add(p,new THREE.BoxGeometry(1.4,.05,.7),wm,s*.7,0,0);p.userData.s=s;return p});
+  g.userData.wings=wg;g.position.y=1.4;w=2.5;d=1.2;y0=.8;y1=2;xtra=4}
+ g.position.x=lane*LW;g.position.z=z;scene.add(g);
+ obs.push({g,x:lane*LW,w,d,y0,y1,xtra,t})}
+
+let state='menu',lane=0,dx=0,dy=0,vy=0,air=false,T=0,dist=0,speed=11,ph=0,nextAt=40,best=0,deadT=0;
+try{best=+localStorage.getItem('dinoBest')||0}catch(e){}
+const hud=document.getElementById('hud'),ov=document.getElementById('ov'),dE=document.getElementById('d'),vE=document.getElementById('v');
+
+function spawnRow(){
+ const z=-130,lanes=[-1,0,1].sort(()=>Math.random()-.5),pool=['rock','log'];
+ if(dist>300)pool.push('boulder');if(dist>650)pool.push('ptero','mix');
+ const t=pool[Math.floor(Math.random()*pool.length)];
+ if(t==='mix'){mkObs('boulder',lanes[0],z);mkObs(Math.random()<.5?'log':'rock',lanes[1],z)}
+ else if(t==='boulder'||t==='ptero'){const n=dist>650&&Math.random()<.4?2:1;for(let i=0;i<n;i++)mkObs(t,lanes[i],z)}
+ else{const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)mkObs(t,lanes[i],z)}
+}
+function reset(){obs.forEach(o=>scene.remove(o.g));obs.length=0;lane=0;dx=0;dy=0;vy=0;air=false;T=0;dist=0;speed=11;nextAt=45;dino.rotation.set(0,0,0);dino.position.set(0,0,0)}
+function start(){reset();state='play';ov.style.display='none';hud.style.display='flex'}
+document.getElementById('btn').onclick=start;
+function die(){state='over';deadT=0;try{if(dist>best){best=dist;localStorage.setItem('dinoBest',Math.floor(best))}}catch(e){}
+ setTimeout(()=>{if(state!=='over')return;hud.style.display='none';
+  document.getElementById('ttl').textContent='PERDU';
+  document.getElementById('dsc').textContent=Math.floor(dist)+' m parcourus. Record : '+Math.floor(best)+' m.';
+  document.getElementById('how').style.display='none';document.getElementById('btn').textContent='REJOUER';ov.style.display='flex'},900)}
+function jump(){if(state==='play'&&!air){air=true;vy=13.5}}
+function go(s){if(state==='play')lane=Math.max(-1,Math.min(1,lane+s))}
+addEventListener('keydown',e=>{
+ if(e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='KeyQ')go(-1);
+ else if(e.code==='ArrowRight'||e.code==='KeyD')go(1);
+ else if(e.code==='ArrowUp'||e.code==='Space'||e.code==='KeyW'||e.code==='KeyZ'){e.preventDefault();jump()}});
+let sx=0,sy=0;
+addEventListener('touchstart',e=>{if(state!=='play')return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;e.preventDefault()},{passive:false});
+addEventListener('touchend',e=>{if(state!=='play')return;const t=e.changedTouches[0],a=t.clientX-sx,b=t.clientY-sy;
+ if(Math.abs(a)>Math.abs(b)&&Math.abs(a)>28)go(a>0?1:-1);else jump()});
+
+const clk=new THREE.Clock();let wt=0;
+function animDino(dt,running){
+ if(running)ph+=dt*(6+speed*.45);else ph+=dt*8;
+ const a=air?0:1;
+ legs.forEach(l=>{
+  if(air){l.hip.rotation.x=-.5;l.sh.rotation.x=-.9}
+  else{l.hip.rotation.x=Math.sin(ph+l.o)*.95;l.sh.rotation.x=-(Math.sin(ph+l.o+1.3)*.5+.5)*1.2}});
+ body.position.y=1.3+(air?0:Math.abs(Math.sin(ph))*.09);
+ head.position.y=2.3+(air?0:Math.sin(ph*2)*.04);
+ tail.rotation.y=Math.sin(ph)*.28*a;tail.rotation.x=air?-.25:0;
+ arms.forEach((r,i)=>r.rotation.x=Math.sin(ph+i*Math.PI)*.5)}
+
+function tick(){
+ requestAnimationFrame(tick);
+ const dt=Math.min(.05,clk.getDelta());wt+=dt;
+ scroll(dt);
+ if(state==='menu'){animDino(dt,false);const a=wt*.35;cam.position.set(Math.sin(a)*6.5,2.6,Math.cos(a)*6.5);cam.lookAt(0,1.4,0);R.render(scene,cam);return}
+ if(state==='play'){
+  T+=dt;speed=Math.min(32,11+T*.22);dist+=speed*dt;
+  if(dist>=nextAt){spawnRow();nextAt=dist+speed*(.85+Math.random()*.7)+5}
+  dx+=(lane*LW-dx)*Math.min(1,dt*13);
+  if(air){vy-=38*dt;dy+=vy*dt;if(dy<=0){dy=0;vy=0;air=false}}
+  dino.position.set(dx,dy,0);dino.rotation.z=-(dx-lane*LW)*.12;
+  animDino(dt,true);
+  for(let i=obs.length-1;i>=0;i--){const o=obs[i];o.g.position.z+=(speed+o.xtra)*dt;
+   if(o.t==='ptero'){const f=Math.sin(wt*11)*.7;o.g.userData.wings.forEach(p=>p.rotation.z=f*p.userData.s)}
+   if(o.g.position.z>12){scene.remove(o.g);obs.splice(i,1);continue}
+   const z=o.g.position.z;
+   if(Math.abs(z)<o.d/2+.55&&Math.abs(o.x-dx)<o.w/2+.35&&dy<o.y1-.05&&dy+1.9>o.y0){die();break}}
+  dE.textContent=Math.floor(dist)+' m';vE.textContent=Math.round(speed*3.6)+' km/h'}
+ else if(state==='over'){deadT+=dt;dino.rotation.z=Math.min(1.3,dino.rotation.z+dt*5);obs.forEach(o=>o.g.position.z+=0)}
+ shadow.position.set(dx,.05,0);const s=Math.max(.4,1-dy*.2);shadow.scale.set(s,s*1.5,1);
+ const tx=dx*.55,shake=state==='over'&&deadT<.4?(Math.random()-.5)*.3:0;
+ cam.position.x+=(tx-cam.position.x)*Math.min(1,dt*6);cam.position.y=4.3+shake;cam.position.z=8.6;
+ cam.lookAt(dx*.3,1.5,-8);R.render(scene,cam)}
+function scroll(dt){
+ const sp=state==='play'?speed:state==='menu'?3:0,d=sp*dt;
+ pT.offset.y+=d/8;gT.offset.y+=d/8;
+ scen.forEach(o=>{o.position.z+=d;if(o.position.z>16){o.position.z-=178;o.position.x=(Math.random()<.5?-1:1)*(6.5+Math.random()*20)}})}
+cam.position.set(0,4.3,8.6);
+tick();
+</script>
+</body>
 </html>
