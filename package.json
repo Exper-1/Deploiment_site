@@ -3,10 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint ."
+    "dev": "node scripts/site.mjs dev",
+    "build": "node scripts/site.mjs build"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
