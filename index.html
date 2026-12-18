@@ -118,19 +118,19 @@ function mkObs(t,lane,z){
  g.position.x=lane*LW;g.position.z=z;scene.add(g);
  obs.push({g,x:lane*LW,w,d,y0,y1,xtra,t})}
 
-let state='menu',lane=0,dx=0,dy=0,vy=0,air=false,T=0,dist=0,speed=11,ph=0,nextAt=40,best=0,deadT=0;
+let state='menu',lane=0,dx=0,dy=0,vy=0,air=false,T=0,dist=0,speed=11,ph=0,nextAt=30,best=0,deadT=0;
 try{best=+localStorage.getItem('dinoBest')||0}catch(e){}
 const hud=document.getElementById('hud'),ov=document.getElementById('ov'),dE=document.getElementById('d'),vE=document.getElementById('v');
 
 function spawnRow(){
- const z=-130,lanes=[-1,0,1].sort(()=>Math.random()-.5),pool=['rock','log'];
+ const z=-40,lanes=[-1,0,1].sort(()=>Math.random()-.5),pool=['rock','log'];
  if(dist>300)pool.push('boulder');if(dist>650)pool.push('ptero','mix');
  const t=pool[Math.floor(Math.random()*pool.length)];
  if(t==='mix'){mkObs('boulder',lanes[0],z);mkObs(Math.random()<.5?'log':'rock',lanes[1],z)}
  else if(t==='boulder'||t==='ptero'){const n=dist>650&&Math.random()<.4?2:1;for(let i=0;i<n;i++)mkObs(t,lanes[i],z)}
  else{const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)mkObs(t,lanes[i],z)}
 }
-function reset(){obs.forEach(o=>scene.remove(o.g));obs.length=0;lane=0;dx=0;dy=0;vy=0;air=false;T=0;dist=0;speed=11;nextAt=45;dino.rotation.set(0,0,0);dino.position.set(0,0,0)}
+function reset(){obs.forEach(o=>scene.remove(o.g));obs.length=0;lane=0;dx=0;dy=0;vy=0;air=false;T=0;dist=0;speed=11;nextAt=30;dino.rotation.set(0,0,0);dino.position.set(0,0,0)}
 function start(){reset();state='play';ov.style.display='none';hud.style.display='flex'}
 document.getElementById('btn').onclick=start;
 function die(){state='over';deadT=0;try{if(dist>best){best=dist;localStorage.setItem('dinoBest',Math.floor(best))}}catch(e){}
@@ -168,7 +168,7 @@ function tick(){
  if(state==='menu'){animDino(dt,false);const a=wt*.35;cam.position.set(Math.sin(a)*6.5,2.6,Math.cos(a)*6.5);cam.lookAt(0,1.4,0);R.render(scene,cam);return}
  if(state==='play'){
   T+=dt;speed=Math.min(32,11+T*.22);dist+=speed*dt;
-  if(dist>=nextAt){spawnRow();nextAt=dist+speed*(.85+Math.random()*.7)+5}
+  if(dist>=nextAt){spawnRow();nextAt=dist+speed*(.55+Math.random()*.45)+3}
   dx+=(lane*LW-dx)*Math.min(1,dt*13);
   if(air){vy-=38*dt;dy+=vy*dt;if(dy<=0){dy=0;vy=0;air=false}}
   dino.position.set(dx,dy,0);dino.rotation.z=-(dx-lane*LW)*.12;
